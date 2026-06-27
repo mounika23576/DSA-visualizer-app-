@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DSA Visual Explorer — Learn Data Structures & Algorithms Visually</title>
+<meta name="description" content="An interactive playground for Data Structures and Algorithms: arrays, linked lists, stacks, queues, trees, graphs, sorting, searching — with live visualizations and code." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg-2:#0e1530; --panel:rgba(255,255,255,.06); --panel-2:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.10); --text:#e8ecff; --muted:#9aa3c7; --primary:#7c5cff; --primary-2:#22d3ee;
+  --accent:#ff7ab6; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad:linear-gradient(135deg,#7c5cff 0%,#22d3ee 60%,#ff7ab6 100%);
+  --glow:0 10px 40px -10px rgba(124,92,255,.55);
+  --radius:16px; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+html[data-theme="light"]{
+  --bg:#f6f7ff; --bg-2:#eef0ff; --panel:rgba(255,255,255,.7); --panel-2:rgba(255,255,255,.5);
+  --border:rgba(20,20,60,.10); --text:#0c1230; --muted:#5a6088; --glow:0 10px 40px -10px rgba(124,92,255,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100%}
+body{
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(124,92,255,.25), transparent 60%),
+    radial-gradient(900px 600px at 110% 10%, rgba(34,211,238,.22), transparent 60%),
+    radial-gradient(700px 500px at 50% 120%, rgba(255,122,182,.18), transparent 60%),
+    var(--bg);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:rgba(124,92,255,.45);color:#fff}
+
+/* Layout */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;padding:18px 14px;border-right:1px solid var(--border);
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));backdrop-filter:blur(18px);
+  display:flex;flex-direction:column;gap:14px;overflow:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);box-shadow:var(--glow);
+  display:grid;place-items:center;font-weight:800;color:#fff;font-family:'Sora'}
+.brand h1{font-family:'Sora';font-size:16px;margin:0;letter-spacing:.2px}
+.brand small{color:var(--muted);font-size:11px}
+.search{position:relative}
+.search input{
+  width:100%;padding:10px 12px 10px 36px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text);outline:none;font-size:13px;
+}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.6}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.nav .group{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  padding:10px 10px 4px}
+.nav a{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:13.5px;
+  color:var(--text);transition:.2s;border:1px solid transparent
+}
+.nav a:hover{background:var(--panel);border-color:var(--border)}
+.nav a.active{
+  background:linear-gradient(90deg, rgba(124,92,255,.22), rgba(34,211,238,.10));
+  border-color:rgba(124,92,255,.45); box-shadow:var(--glow)
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.foot{margin-top:auto;display:flex;gap:8px;align-items:center;padding:8px}
+.toggle{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);font-size:12px}
+
+.main{padding:28px 36px 80px;max-width:1240px;margin:0 auto;width:100%}
+.crumbs{color:var(--muted);font-size:12px;margin-bottom:8px}
+.title{font-family:'Sora';font-size:30px;margin:0 0 4px;letter-spacing:-.5px}
+.subtitle{color:var(--muted);margin-bottom:20px;max-width:760px}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(14px);padding:18px}
+.card + .card{margin-top:16px}
+.card h3{font-family:'Sora';margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted);line-height:1.55;margin:6px 0}
+.grid{display:grid;gap:14px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;font-size:13px;
+  border:1px solid var(--border);background:var(--panel-2);transition:.15s;font-weight:600
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(124,92,255,.5)}
+.btn.primary{background:var(--grad);color:#fff;border:none;box-shadow:var(--glow)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+.kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border)}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);font-size:12px}
+
+/* Hero */
+.hero{
+  position:relative;overflow:hidden;padding:46px 30px;border-radius:24px;border:1px solid var(--border);
+  background:
+    radial-gradient(600px 300px at 80% 20%, rgba(34,211,238,.25), transparent 60%),
+    radial-gradient(500px 300px at 10% 90%, rgba(255,122,182,.22), transparent 60%),
+    linear-gradient(135deg, rgba(124,92,255,.18), rgba(34,211,238,.10));
+  margin-bottom:22px
+}
+.hero h2{font-family:'Sora';font-size:42px;line-height:1.05;margin:8px 0 12px;letter-spacing:-1px}
+.hero h2 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;color:#cfd5fb}
+.hero .cta{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hero .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+
+/* Visualizer area */
+.viz{
+  position:relative;min-height:260px;border-radius:14px;border:1px dashed var(--border);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 10px,transparent 10px 20px);
+  padding:18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px;overflow:auto;
+}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}
+.controls input[type="number"],.controls input[type="text"]{
+  width:120px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text)
+}
+.controls input[type="range"]{accent-color:var(--primary)}
+.label{font-size:12px;color:var(--muted)}
+
+/* Bars (array/sorting) */
+.bar{
+  min-width:28px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#7c5cff,#3b1d8b);
+  display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:11px;
+  padding:4px 0;transition:height .25s, background .2s, transform .2s;font-family:var(--mono);position:relative
+}
+.bar.active{background:linear-gradient(180deg,#22d3ee,#0e7490);transform:translateY(-4px)}
+.bar.compare{background:linear-gradient(180deg,#fbbf24,#a16207)}
+.bar.sorted{background:linear-gradient(180deg,#34d399,#065f46)}
+.bar.pivot{background:linear-gradient(180deg,#ff7ab6,#9d174d)}
+
+/* Cells (arrays/queues/stacks) */
+.cell{
+  min-width:48px;height:48px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);
+  display:grid;place-items:center;font-family:var(--mono);font-weight:600;position:relative;
+  transition:.2s
+}
+.cell .idx{position:absolute;bottom:-18px;font-size:10px;color:var(--muted)}
+.cell.hl{background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff;border-color:transparent;transform:translateY(-3px)}
+.cell.ok{background:linear-gradient(135deg,#34d399,#10b981);color:#06251a;border-color:transparent}
+.cell.bad{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;border-color:transparent}
+.cell.warn{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1f1300;border-color:transparent}
+
+/* Linked list / pointers */
+.node{display:flex;align-items:center;gap:6px}
+.arrow{font-family:var(--mono);color:var(--muted)}
+
+/* Code viewer */
+.code-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.code-tabs button{padding:6px 12px;border-radius:8px 8px 0 0;border:1px solid var(--border);background:var(--panel-2);font-size:12px;font-family:var(--mono)}
+.code-tabs button.active{background:var(--grad);color:#fff;border-color:transparent}
+.code-wrap{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.code-wrap pre{margin:0;max-height:520px;overflow:auto;background:#0d1117 !important;font-size:12.5px}
+.code-wrap pre code{font-family:var(--mono) !important;padding:14px !important;display:block}
+.code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--panel-2);border-bottom:1px solid var(--border)}
+.code-bar .lang{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.code-collapsed pre{max-height:140px}
+
+/* Complexity table */
+table.cx{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.cx th,table.cx td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+table.cx th{font-family:'Sora';font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.cx .O1{color:#34d399} .cx .Ologn{color:#22d3ee} .cx .On{color:#fbbf24} .cx .Onlogn{color:#fb923c} .cx .On2{color:#f87171}
+
+/* Tree SVG */
+svg.viz-svg{width:100%;height:380px;background:radial-gradient(circle at center,rgba(124,92,255,.08),transparent 60%);border-radius:12px}
+svg.viz-svg circle{transition:.25s}
+svg.viz-svg .node-c{fill:#1a1f3d;stroke:url(#g1);stroke-width:2}
+svg.viz-svg .node-c.hl{fill:url(#g1)}
+svg.viz-svg .node-c.visited{fill:#065f46;stroke:#34d399}
+svg.viz-svg text{fill:var(--text);font-family:var(--mono);font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg.viz-svg line.edge{stroke:var(--border);stroke-width:1.5}
+svg.viz-svg line.edge.hl{stroke:url(#g1);stroke-width:3}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(40px);opacity:0;
+  background:#0c1230;color:#fff;padding:10px 18px;border-radius:10px;border:1px solid var(--border);
+  box-shadow:var(--glow);transition:.3s;font-size:13px;z-index:50
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.topbar .spacer{flex:1}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
+  display:grid;place-items:center
+}
+
+/* Mobile */
+.menu-btn{display:none}
+@media (max-width: 880px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;z-index:40;width:280px;transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .menu-btn{display:grid}
+  .main{padding:18px}
+  .hero{padding:28px 18px}
+  .hero h2{font-size:30px}
+}
+
+/* Page transition */
+.page{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Pointer labels */
+.ptr{font-family:var(--mono);font-size:10px;background:var(--grad);color:#fff;padding:2px 6px;border-radius:6px;margin-top:6px;display:inline-block}
+
+/* Feature cards landing */
+.f-card{padding:20px;border-radius:18px;border:1px solid var(--border);background:var(--panel);transition:.25s;cursor:pointer;position:relative;overflow:hidden}
+.f-card:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.55);box-shadow:var(--glow)}
+.f-card .ic{width:42px;height:42px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-size:20px;margin-bottom:10px;color:#fff}
+.f-card h4{font-family:'Sora';margin:6px 0 4px;font-size:16px}
+.f-card p{font-size:13px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset=".6" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#ff7ab6"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <h1>DSA Visual Explorer</h1>
+        <small>Learn by seeing</small>
+      </div>
+    </div>
+    <div class="search">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchBox" placeholder="Search topics… (Ctrl K)" />
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <button class="toggle" id="themeBtn">🌗 Theme</button>
+      <span class="tag">v1.0</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+      <div class="crumbs" id="crumbs">Home</div>
+      <div class="spacer"></div>
+      <span class="pill">⌨️ <span class="kbd">Ctrl</span> <span class="kbd">K</span> search</span>
+    </div>
+    <div id="page" class="page"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+/* =====================================================================
+   DSA Visual Explorer — single-file SPA
+   ===================================================================== */
+
+const PAGES = [
+  { group:'Getting started', items:[
+    { id:'home', title:'Home', icon:'🏠' },
+    { id:'about', title:'What is DSA?', icon:'✨' },
+  ]},
+  { group:'Primitives', items:[
+    { id:'primitives', title:'Data Types', icon:'🔢' },
+  ]},
+  { group:'Linear', items:[
+    { id:'arrays',     title:'Arrays',       icon:'📊' },
+    { id:'linkedlist', title:'Linked Lists', icon:'🔗' },
+    { id:'stack',      title:'Stack',        icon:'📦' },
+    { id:'queue',      title:'Queue',        icon:'🚶' },
+  ]},
+  { group:'Non-Linear', items:[
+    { id:'tree',  title:'Binary Search Tree', icon:'🌳' },
+    { id:'graph', title:'Graph (BFS/DFS)',    icon:'🕸️' },
+  ]},
+  { group:'Algorithms', items:[
+    { id:'sorting',   title:'Sorting',  icon:'🎚️' },
+    { id:'searching', title:'Searching',icon:'🔍' },
+  ]},
+  { group:'Reference', items:[
+    { id:'complexity', title:'Complexity Cheatsheet', icon:'📈' },
+  ]},
+];
+
+const state = { page:'home', sortRun:false, sortPause:false };
+
+/* ---------- Helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const rand = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const toast = (m)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),1600)};
+
+function buildNav(){
+  const nav = $('#nav'); nav.innerHTML='';
+  PAGES.forEach(sec=>{
+    const g = document.createElement('div'); g.className='group'; g.textContent=sec.group; nav.appendChild(g);
+    sec.items.forEach(it=>{
+      const a=document.createElement('a'); a.href='#'+it.id; a.dataset.id=it.id;
+      a.innerHTML=`<span>${it.icon}</span><span>${it.title}</span>`;
+      a.onclick=e=>{e.preventDefault();go(it.id)};
+      nav.appendChild(a);
+    });
+  });
+}
+function setActive(id){
+  $$('#nav a').forEach(a=>a.classList.toggle('active', a.dataset.id===id));
+  const item = PAGES.flatMap(p=>p.items).find(p=>p.id===id);
+  $('#crumbs').textContent = item ? `Home / ${item.title}` : 'Home';
+}
+function go(id){
+  state.sortPause=true; state.sortRun=false; // halt running sorts
+  state.page=id; setActive(id);
+  const el = $('#page');
+  el.classList.remove('page'); void el.offsetWidth; el.classList.add('page');
+  el.innerHTML = (PAGE_RENDER[id]||PAGE_RENDER.home)();
+  PAGE_INIT[id]?.();
+  if(window.hljs) hljs.highlightAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.innerWidth<880) $('#sidebar').classList.remove('open');
+  location.hash = id;
+}
+
+/* ---------- Reusable code viewer ---------- */
+function codeViewer(id, snippets){
+  const langs = Object.keys(snippets);
+  const tabs = langs.map((l,i)=>`<button class="${i===0?'active':''}" data-l="${l}">${l}</button>`).join('');
+  const body = langs.map((l,i)=>`<pre data-l="${l}" ${i===0?'':'hidden'}><code class="language-${l.toLowerCase()==='c++'?'cpp':l.toLowerCase()}">${escapeHtml(snippets[l])}</code></pre>`).join('');
+  return `<div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <h3 style="margin:0">💻 Implementation</h3>
+      <div class="spacer"></div>
+      <button class="btn sm" onclick="copyCode('${id}')">📋 Copy Code</button>
+      <button class="btn sm ghost" onclick="toggleCode('${id}')">↕ Expand / Collapse</button>
+    </div>
+    <div class="code-tabs" id="${id}-tabs">${tabs}</div>
+    <div class="code-wrap" id="${id}">
+      <div class="code-bar"><span class="lang" id="${id}-lang">${langs[0]}</span><span class="lang">readonly</span></div>
+      ${body}
+    </div>
+  </div>`;
+}
+function escapeHtml(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+window.copyCode=(id)=>{
+  const pre=$(`#${id} pre:not([hidden])`); if(!pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(()=>toast('Code copied!'));
+};
+window.toggleCode=(id)=>$(`#${id}`).classList.toggle('code-collapsed');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.code-tabs button'); if(!t) return;
+  const wrap = t.parentElement; const id=wrap.id.replace('-tabs','');
+  $$('button',wrap).forEach(b=>b.classList.toggle('active',b===t));
+  $$(`#${id} pre`).forEach(p=>p.hidden = p.dataset.l!==t.dataset.l);
+  $(`#${id}-lang`).textContent=t.dataset.l;
+});
+
+/* ===================================================================== */
+/* PAGES                                                                 */
+/* ===================================================================== */
+const PAGE_RENDER = {};
+const PAGE_INIT = {};
+
+/* ---------- HOME ---------- */
+PAGE_RENDER.home = ()=>`
+<section class="hero">
+  <span class="pill">✨ Interactive · Visual · Beginner-friendly</span>
+  <h2>Master <span>Data Structures</span><br/>& Algorithms — visually.</h2>
+  <p>Watch arrays shift, pointers connect, trees grow, and algorithms come to life. Tweak the inputs, slow it down, and see exactly what's happening — with clean code in 4 languages.</p>
+  <div class="cta">
+    <button class="btn primary" onclick="go('arrays')">🚀 Start exploring</button>
+    <button class="btn" onclick="go('sorting')">🎚️ Watch Sorting</button>
+    <button class="btn ghost" onclick="go('complexity')">📈 Complexity table</button>
+  </div>
+  <div class="badges">
+    <span class="tag">Arrays</span><span class="tag">Linked Lists</span><span class="tag">Stack</span>
+    <span class="tag">Queue</span><span class="tag">Trees</span><span class="tag">Graphs</span>
+    <span class="tag">Sorting</span><span class="tag">Searching</span>
+  </div>
+</section>
+
+<div class="grid grid-3">
+  ${[
+    ['📊','Arrays','Indexing, insertion, deletion with animated shifts','arrays'],
+    ['🔗','Linked Lists','Singly, doubly & circular — live pointer drawing','linkedlist'],
+    ['📦','Stack','LIFO push/pop with TOP pointer tracking','stack'],
+    ['🚶','Queue','FIFO enqueue/dequeue with FRONT & REAR','queue'],
+    ['🌳','Binary Search Tree','Insert, search & 4 traversals visualized','tree'],
+    ['🕸️','Graph','BFS & DFS step-by-step on a real graph','graph'],
+    ['🎚️','Sorting','6 algorithms with speed control & color coding','sorting'],
+    ['🔍','Searching','Linear vs Binary search side by side','searching'],
+    ['📈','Complexity','Big-O cheatsheet for everything you learn','complexity'],
+  ].map(([i,t,d,id])=>`
+    <div class="f-card" onclick="go('${id}')">
+      <div class="ic">${i}</div>
+      <h4>${t}</h4><p>${d}</p>
+    </div>`).join('')}
+</div>
+`;
+
+/* ---------- ABOUT ---------- */
+PAGE_RENDER.about = ()=>`
+<h1 class="title">What is DSA?</h1>
+<p class="subtitle">Data Structures organize information so a computer can use it efficiently. Algorithms are the recipes that operate on that data. Together they let you build software that scales.</p>
+<div class="grid grid-2">
+  <div class="card"><h3>🧱 Data Structures</h3><p>Arrays, lists, stacks, queues, trees, graphs, hash tables — different shapes for different jobs. Choose one based on the operations you do most.</p></div>
+  <div class="card"><h3>⚙️ Algorithms</h3><p>Sorting, searching, traversal, shortest paths, dynamic programming. Algorithms are judged by <b>time</b> and <b>space</b> complexity using Big-O notation.</p></div>
+  <div class="card"><h3>📈 Why care?</h3><p>An O(n²) algorithm on a million items is ~277 hours. An O(n log n) one is ~20 seconds. Same task — completely different experience.</p></div>
+  <div class="card"><h3>🎯 How to learn</h3><p>Build intuition first (this app!), then implement from scratch, then practice problems on platforms like LeetCode and Codeforces.</p></div>
+</div>
+`;
+
+/* ---------- PRIMITIVES ---------- */
+PAGE_RENDER.primitives = ()=>`
+<h1 class="title">Primitive Data Types</h1>
+<p class="subtitle">The atoms of every program. Type a value and see how it lives in memory.</p>
+<div class="card">
+  <div class="controls">
+    <span class="label">Type:</span>
+    <select id="pType" class="btn sm">
+      <option>int</option><option>float</option><option>char</option><option>bool</option>
+    </select>
+    <input id="pVal" type="text" value="42" />
+    <button class="btn primary sm" onclick="renderPrim()">Visualize</button>
+  </div>
+  <div id="pOut" class="viz" style="min-height:140px;font-family:var(--mono)"></div>
+</div>
+<div class="grid grid-2">
+  <div class="card"><h3>int</h3><p>Whole numbers. Typically 32-bit signed: -2,147,483,648 to 2,147,483,647.</p></div>
+  <div class="card"><h3>float</h3><p>Decimal numbers using IEEE-754. Trade exact precision for huge range.</p></div>
+  <div class="card"><h3>char</h3><p>A single character — really just a small integer (ASCII / Unicode code point).</p></div>
+  <div class="card"><h3>bool</h3><p>True or false. Conceptually 1 bit, usually stored as 1 byte.</p></div>
+</div>`;
+PAGE_INIT.primitives = ()=>{ window.renderPrim=renderPrim; renderPrim(); };
+function renderPrim(){
+  const t = $('#pType').value, v = $('#pVal').value, o=$('#pOut');
+  let html=''; 
+  if(t==='int'){
+    const n=parseInt(v)||0, bits=(n>>>0).toString(2).padStart(32,'0');
+    html=`<div><b>Decimal:</b> ${n} &nbsp; <b>Hex:</b> 0x${(n>>>0).toString(16).toUpperCase()}</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:2px">${[...bits].map((b,i)=>`<span class="cell" style="width:22px;min-width:22px;height:28px;font-size:11px;${b==='1'?'background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff;border-color:transparent':''}">${b}</span>`).join('')}</div>
+      <div class="label" style="margin-top:8px">32-bit two's complement representation</div>`;
+  } else if(t==='float'){
+    const f=parseFloat(v)||0; const buf=new ArrayBuffer(4); new Float32Array(buf)[0]=f;
+    const bits=[...new Uint8Array(buf)].reverse().map(b=>b.toString(2).padStart(8,'0')).join('');
+    html=`<div><b>Value:</b> ${f}</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:2px">${[...bits].map((b,i)=>{
+        const cls=i===0?'#f87171':i<9?'#fbbf24':'#22d3ee';
+        return `<span class="cell" style="width:22px;min-width:22px;height:28px;font-size:11px;background:${b==='1'?cls:'var(--panel-2)'};color:${b==='1'?'#000':'inherit'};border-color:transparent">${b}</span>`;
+      }).join('')}</div>
+      <div class="label" style="margin-top:8px"><span style="color:#f87171">●</span> sign · <span style="color:#fbbf24">●</span> 8-bit exponent · <span style="color:#22d3ee">●</span> 23-bit mantissa (IEEE-754)</div>`;
+  } else if(t==='char'){
+    const c=(v||'A')[0], code=c.charCodeAt(0);
+    html=`<div style="font-size:42px;font-family:var(--mono)">'${escapeHtml(c)}'</div>
+      <div style="margin-top:8px"><b>Code point:</b> ${code} &nbsp; <b>Hex:</b> U+${code.toString(16).toUpperCase().padStart(4,'0')} &nbsp; <b>Binary:</b> ${code.toString(2).padStart(8,'0')}</div>`;
+  } else {
+    const b=/^(true|1|yes)$/i.test(v);
+    html=`<div style="font-size:40px;font-family:var(--mono);color:${b?'#34d399':'#f87171'}">${b}</div>
+      <div class="label" style="margin-top:6px">Stored as a single bit (but typically takes 1 byte).</div>`;
+  }
+  o.innerHTML=html;
+}
+
+/* ---------- ARRAYS ---------- */
+PAGE_RENDER.arrays = ()=>`
+<h1 class="title">Arrays</h1>
+<p class="subtitle">A contiguous block of memory. Access by index is O(1); insertion/deletion in the middle requires shifting.</p>
+
+<div class="card">
+  <h3>🎮 Interactive Visualizer</h3>
+  <div class="controls">
+    <button class="btn sm" onclick="arrReset()">🔄 Reset</button>
+    <input id="aVal" type="number" value="7" placeholder="value" />
+    <input id="aIdx" type="number" value="2" placeholder="index" />
+    <button class="btn sm primary" onclick="arrInsert()">Insert</button>
+    <button class="btn sm" onclick="arrDelete()">Delete @ index</button>
+    <button class="btn sm" onclick="arrSearch()">Search value</button>
+    <button class="btn sm" onclick="arrAccess()">Access @ index</button>
+  </div>
+  <div id="arrViz" class="viz" style="padding-bottom:36px"></div>
+  <div class="label" id="arrLog" style="margin-top:10px">Ready.</div>
+</div>
+
+${codeViewer('arr-code',{
+'Java':`int[] arr = new int[]{10, 20, 30, 40, 50};
+// Access
+int x = arr[2];                       // O(1)
+// Insert at index k -> shift right
+for (int i = arr.length-1; i > k; i--) arr[i] = arr[i-1];
+arr[k] = value;
+// Linear search
+for (int i = 0; i < arr.length; i++)
+    if (arr[i] == target) return i;`,
+'Python':`arr = [10, 20, 30, 40, 50]
+arr[2]                       # O(1) access
+arr.insert(k, value)         # O(n) — shifts elements
+arr.pop(k)                   # O(n) — shifts elements
+target in arr                # O(n) linear search`,
+'C++':`#include <vector>
+std::vector<int> arr = {10,20,30,40,50};
+int x = arr[2];              // O(1)
+arr.insert(arr.begin()+k, value);  // O(n)
+arr.erase(arr.begin()+k);          // O(n)`,
+'JavaScript':`const arr = [10, 20, 30, 40, 50];
+arr[2];                      // O(1) access
+arr.splice(k, 0, value);     // insert at index k
+arr.splice(k, 1);            // delete at index k
+arr.indexOf(target);         // linear search`,
+})}
+
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Image pixels, audio samples, lookup tables, matrices, ring buffers, dynamic arrays (ArrayList/Vector/std::vector).</p></div>
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Op</th><th>Time</th></tr>
+    <tr><td>Access</td><td class="O1">O(1)</td></tr>
+    <tr><td>Search</td><td class="On">O(n)</td></tr>
+    <tr><td>Insert (end)</td><td class="O1">O(1)*</td></tr>
+    <tr><td>Insert (middle)</td><td class="On">O(n)</td></tr>
+    <tr><td>Delete</td><td class="On">O(n)</td></tr></table>
+  </div>
+</div>`;
+
+let arr=[10,20,30,40,50];
+PAGE_INIT.arrays = ()=>{ Object.assign(window,{arrReset,arrInsert,arrDelete,arrSearch,arrAccess}); drawArr(); };
+function drawArr(active=-1, cls='hl'){
+  $('#arrViz').innerHTML = arr.map((v,i)=>`<div class="cell ${i===active?cls:''}">${v}<span class="idx">${i}</span></div>`).join('') || '<span class="label">Empty array</span>';
+}
+function arrReset(){ arr=[10,20,30,40,50]; drawArr(); $('#arrLog').textContent='Reset.'; }
+async function arrInsert(){
+  const v=+$('#aVal').value, k=Math.max(0,Math.min(+$('#aIdx').value, arr.length));
+  $('#arrLog').textContent=`Inserting ${v} at index ${k} — shifting right…`;
+  arr.splice(k,0,v); drawArr(k,'ok'); await sleep(600); drawArr();
+}
+async function arrDelete(){
+  const k=+$('#aIdx').value;
+  if(k<0||k>=arr.length){$('#arrLog').textContent='Index out of bounds';return}
+  drawArr(k,'bad'); await sleep(500); arr.splice(k,1); drawArr();
+  $('#arrLog').textContent=`Deleted index ${k}. Elements shifted left.`;
+}
+async function arrSearch(){
+  const v=+$('#aVal').value;
+  for(let i=0;i<arr.length;i++){
+    drawArr(i,'warn'); $('#arrLog').textContent=`Checking index ${i}: ${arr[i]} vs ${v}`; await sleep(380);
+    if(arr[i]===v){drawArr(i,'ok'); $('#arrLog').textContent=`Found ${v} at index ${i} ✅`; return}
+  }
+  drawArr(); $('#arrLog').textContent=`Value ${v} not found.`;
+}
+async function arrAccess(){
+  const k=+$('#aIdx').value;
+  if(k<0||k>=arr.length){$('#arrLog').textContent='Out of bounds';return}
+  drawArr(k,'hl'); $('#arrLog').textContent=`Direct access arr[${k}] = ${arr[k]} — O(1)`;
+}
+
+/* ---------- LINKED LIST ---------- */
+PAGE_RENDER.linkedlist = ()=>`
+<h1 class="title">Linked Lists</h1>
+<p class="subtitle">Nodes scattered in memory, connected by pointers. No shifting — but no random access either.</p>
+
+<div class="card">
+  <h3>🎮 Singly Linked List</h3>
+  <div class="controls">
+    <select id="llType" class="btn sm"><option value="s">Singly</option><option value="d">Doubly</option><option value="c">Circular</option></select>
+    <input id="llVal" type="number" value="50" />
+    <button class="btn sm primary" onclick="llPushHead()">⬅ Insert Head</button>
+    <button class="btn sm" onclick="llPushTail()">Insert Tail ➡</button>
+    <button class="btn sm" onclick="llPopHead()">Delete Head</button>
+    <button class="btn sm" onclick="llPopTail()">Delete Tail</button>
+    <button class="btn sm ghost" onclick="llReset()">Reset</button>
+  </div>
+  <div id="llViz" class="viz" style="min-height:130px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto"></div>
+  <div class="label" id="llLog" style="margin-top:8px">HEAD → … → NULL</div>
+</div>
+
+${codeViewer('ll-code',{
+'Java':`class Node { int val; Node next; Node(int v){val=v;} }
+class LinkedList {
+  Node head;
+  void pushFront(int v){ Node n=new Node(v); n.next=head; head=n; }   // O(1)
+  void pushBack(int v){
+    Node n=new Node(v);
+    if(head==null){head=n;return;}
+    Node c=head; while(c.next!=null) c=c.next; c.next=n;              // O(n)
+  }
+  boolean search(int v){ for(Node c=head;c!=null;c=c.next) if(c.val==v) return true; return false; }
+}`,
+'Python':`class Node:
+    def __init__(self, v): self.val, self.next = v, None
+class LinkedList:
+    def __init__(self): self.head = None
+    def push_front(self, v):                       # O(1)
+        n = Node(v); n.next = self.head; self.head = n
+    def push_back(self, v):                        # O(n)
+        n = Node(v)
+        if not self.head: self.head = n; return
+        c = self.head
+        while c.next: c = c.next
+        c.next = n`,
+'C++':`struct Node { int val; Node* next; Node(int v):val(v),next(nullptr){} };
+struct LinkedList {
+  Node* head=nullptr;
+  void push_front(int v){ Node* n=new Node(v); n->next=head; head=n; }
+  void push_back(int v){
+    Node* n=new Node(v);
+    if(!head){ head=n; return; }
+    Node* c=head; while(c->next) c=c->next; c->next=n;
+  }
+};`,
+'JavaScript':`class Node { constructor(v){ this.val=v; this.next=null; } }
+class LinkedList {
+  constructor(){ this.head=null; }
+  pushFront(v){ const n=new Node(v); n.next=this.head; this.head=n; }
+  pushBack(v){
+    const n=new Node(v);
+    if(!this.head){ this.head=n; return; }
+    let c=this.head; while(c.next) c=c.next; c.next=n;
+  }
+}`,
+})}
+
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Undo history, music playlists, LRU caches, dynamic memory allocators, adjacency lists for graphs.</p></div>
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Op</th><th>Time</th></tr>
+    <tr><td>Access (index)</td><td class="On">O(n)</td></tr>
+    <tr><td>Search</td><td class="On">O(n)</td></tr>
+    <tr><td>Insert head</td><td class="O1">O(1)</td></tr>
+    <tr><td>Insert tail</td><td class="On">O(n)</td></tr>
+    <tr><td>Delete head</td><td class="O1">O(1)</td></tr></table>
+  </div>
+</div>`;
+
+let ll=[10,20,30,40];
+PAGE_INIT.linkedlist=()=>{ Object.assign(window,{llPushHead,llPushTail,llPopHead,llPopTail,llReset}); drawLL(); };
+function drawLL(hl=-1){
+  const t=$('#llType').value;
+  const arrow = t==='d'?'⇄':'→';
+  const items = ll.map((v,i)=>`
+    <div class="node">
+      <div class="cell ${i===hl?'hl':''}" style="min-width:60px">${v}</div>
+      ${i<ll.length-1?`<span class="arrow">${arrow}</span>`:''}
+    </div>`).join('');
+  let tail = t==='c' ? '<span class="arrow">↺ HEAD</span>' : '<span class="arrow">→ NULL</span>';
+  if(!ll.length) tail='<span class="label">Empty list — HEAD → NULL</span>';
+  $('#llViz').innerHTML = `<span class="ptr">HEAD</span>&nbsp;${items}&nbsp;${tail}`;
+  $('#llLog').textContent = `${ll.length} node(s) · type: ${ {s:'Singly',d:'Doubly',c:'Circular'}[t] }`;
+}
+async function llPushHead(){ ll.unshift(+$('#llVal').value); drawLL(0); await sleep(400); drawLL(); }
+async function llPushTail(){
+  ll.push(+$('#llVal').value);
+  for(let i=0;i<ll.length;i++){ drawLL(i); await sleep(150); }
+  drawLL();
+}
+async function llPopHead(){ if(!ll.length)return; drawLL(0); await sleep(350); ll.shift(); drawLL(); }
+async function llPopTail(){ if(!ll.length)return; drawLL(ll.length-1); await sleep(350); ll.pop(); drawLL(); }
+function llReset(){ ll=[10,20,30,40]; drawLL(); }
+
+/* ---------- STACK ---------- */
+PAGE_RENDER.stack = ()=>`
+<h1 class="title">Stack (LIFO)</h1>
+<p class="subtitle">Last-In, First-Out. Like a stack of plates — you only touch the top.</p>
+<div class="card">
+  <h3>🎮 Push / Pop</h3>
+  <div class="controls">
+    <input id="stVal" type="number" value="${rand(10,99)}" />
+    <button class="btn sm primary" onclick="stPush()">⬆ Push</button>
+    <button class="btn sm" onclick="stPop()">⬇ Pop</button>
+    <button class="btn sm ghost" onclick="stReset()">Reset</button>
+  </div>
+  <div id="stViz" class="viz" style="flex-direction:column-reverse;align-items:center;min-height:280px;padding:30px"></div>
+</div>
+${codeViewer('st-code',{
+'Java':`Deque<Integer> stack = new ArrayDeque<>();
+stack.push(10);     // O(1)
+stack.push(20);
+int top = stack.peek();  // 20
+stack.pop();        // O(1) — removes 20`,
+'Python':`stack = []
+stack.append(10)    # push
+stack.append(20)
+stack[-1]           # peek
+stack.pop()         # pop -> 20`,
+'C++':`#include <stack>
+std::stack<int> s;
+s.push(10); s.push(20);
+int t = s.top();    // 20
+s.pop();`,
+'JavaScript':`const stack = [];
+stack.push(10);     // push
+stack.push(20);
+stack[stack.length-1];  // peek
+stack.pop();        // pop`,
+})}
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Function call stack, undo/redo, browser back button, expression evaluation, DFS, bracket matching.</p></div>
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Op</th><th>Time</th></tr>
+    <tr><td>Push</td><td class="O1">O(1)</td></tr>
+    <tr><td>Pop</td><td class="O1">O(1)</td></tr>
+    <tr><td>Peek</td><td class="O1">O(1)</td></tr>
+    <tr><td>Search</td><td class="On">O(n)</td></tr></table>
+  </div>
+</div>`;
+let stk=[10,20,30];
+PAGE_INIT.stack=()=>{ Object.assign(window,{stPush,stPop,stReset}); drawStk(); };
+function drawStk(hl=-1){
+  $('#stViz').innerHTML = stk.map((v,i)=>{
+    const top = i===stk.length-1?'<span class="ptr" style="position:absolute;right:-60px;top:50%;transform:translateY(-50%)">← TOP</span>':'';
+    return `<div class="cell ${i===hl?'hl':''}" style="width:120px;height:42px;position:relative">${v}${top}</div>`;
+  }).join('') || '<span class="label">Empty stack</span>';
+}
+async function stPush(){ stk.push(+$('#stVal').value); drawStk(stk.length-1); $('#stVal').value=rand(10,99); await sleep(350); drawStk(); }
+async function stPop(){ if(!stk.length)return; drawStk(stk.length-1); await sleep(350); stk.pop(); drawStk(); }
+function stReset(){ stk=[10,20,30]; drawStk(); }
+
+/* ---------- QUEUE ---------- */
+PAGE_RENDER.queue = ()=>`
+<h1 class="title">Queue (FIFO)</h1>
+<p class="subtitle">First-In, First-Out. Like a line at a coffee shop — first to arrive is first served.</p>
+<div class="card">
+  <h3>🎮 Enqueue / Dequeue</h3>
+  <div class="controls">
+    <input id="qVal" type="number" value="${rand(10,99)}" />
+    <button class="btn sm primary" onclick="qEnq()">→ Enqueue (rear)</button>
+    <button class="btn sm" onclick="qDeq()">Dequeue (front) →</button>
+    <button class="btn sm ghost" onclick="qReset()">Reset</button>
+  </div>
+  <div id="qViz" class="viz" style="min-height:120px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:30px"></div>
+</div>
+${codeViewer('q-code',{
+'Java':`Queue<Integer> q = new ArrayDeque<>();
+q.offer(10);   // enqueue
+q.offer(20);
+int f = q.peek();   // 10
+q.poll();      // dequeue -> 10`,
+'Python':`from collections import deque
+q = deque()
+q.append(10)         # enqueue
+q.append(20)
+q[0]                 # peek front
+q.popleft()          # dequeue -> 10`,
+'C++':`#include <queue>
+std::queue<int> q;
+q.push(10); q.push(20);
+int f = q.front();   // 10
+q.pop();`,
+'JavaScript':`const q = [];
+q.push(10);          // enqueue
+q.push(20);
+q[0];                // peek
+q.shift();           // dequeue -> 10`,
+})}
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Task scheduling, printer queue, message brokers (Kafka, RabbitMQ), BFS, request handling.</p></div>
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Op</th><th>Time</th></tr>
+    <tr><td>Enqueue</td><td class="O1">O(1)</td></tr>
+    <tr><td>Dequeue</td><td class="O1">O(1)</td></tr>
+    <tr><td>Peek</td><td class="O1">O(1)</td></tr>
+    <tr><td>Search</td><td class="On">O(n)</td></tr></table>
+  </div>
+</div>`;
+let q=[10,20,30,40];
+PAGE_INIT.queue=()=>{ Object.assign(window,{qEnq,qDeq,qReset}); drawQ(); };
+function drawQ(hl=-1){
+  $('#qViz').innerHTML = '<span class="ptr">FRONT</span>&nbsp;'+
+    q.map((v,i)=>`<div class="cell ${i===hl?'hl':''}" style="margin:0 4px">${v}</div>`).join('') +
+    (q.length?'&nbsp;<span class="ptr">REAR</span>':'<span class="label">Empty queue</span>');
+}
+async function qEnq(){ q.push(+$('#qVal').value); drawQ(q.length-1); $('#qVal').value=rand(10,99); await sleep(350); drawQ(); }
+async function qDeq(){ if(!q.length)return; drawQ(0); await sleep(350); q.shift(); drawQ(); }
+function qReset(){ q=[10,20,30,40]; drawQ(); }
+
+/* ---------- TREE ---------- */
+PAGE_RENDER.tree = ()=>`
+<h1 class="title">Binary Search Tree</h1>
+<p class="subtitle">Left subtree &lt; node &lt; right subtree. Average operations in O(log n).</p>
+<div class="card">
+  <h3>🎮 BST Visualizer</h3>
+  <div class="controls">
+    <input id="tVal" type="number" value="${rand(1,99)}" />
+    <button class="btn sm primary" onclick="tInsert()">Insert</button>
+    <button class="btn sm" onclick="tSearch()">Search</button>
+    <button class="btn sm ghost" onclick="tReset()">Reset</button>
+    <span class="spacer"></span>
+    <span class="label">Traverse:</span>
+    <button class="btn sm" onclick="tTrav('in')">Inorder</button>
+    <button class="btn sm" onclick="tTrav('pre')">Preorder</button>
+    <button class="btn sm" onclick="tTrav('post')">Postorder</button>
+    <button class="btn sm" onclick="tTrav('lvl')">Level</button>
+  </div>
+  <svg id="treeSvg" class="viz-svg"></svg>
+  <div class="label" id="tLog" style="margin-top:8px">Traversal output appears here.</div>
+</div>
+${codeViewer('t-code',{
+'Java':`class Node { int v; Node l,r; Node(int v){this.v=v;} }
+Node insert(Node root, int v){
+  if(root==null) return new Node(v);
+  if(v<root.v) root.l = insert(root.l,v);
+  else         root.r = insert(root.r,v);
+  return root;
+}
+void inorder(Node n){ if(n==null)return; inorder(n.l); System.out.print(n.v+" "); inorder(n.r); }`,
+'Python':`class Node:
+    def __init__(self, v): self.v, self.l, self.r = v, None, None
+
+def insert(root, v):
+    if root is None: return Node(v)
+    if v < root.v: root.l = insert(root.l, v)
+    else:          root.r = insert(root.r, v)
+    return root
+
+def inorder(n):
+    if not n: return
+    inorder(n.l); print(n.v, end=' '); inorder(n.r)`,
+'C++':`struct Node{int v;Node*l,*r;Node(int v):v(v),l(nullptr),r(nullptr){}};
+Node* insert(Node* r,int v){
+  if(!r) return new Node(v);
+  if(v<r->v) r->l=insert(r->l,v); else r->r=insert(r->r,v);
+  return r;
+}`,
+'JavaScript':`class Node { constructor(v){ this.v=v; this.l=this.r=null; } }
+function insert(root, v){
+  if(!root) return new Node(v);
+  if(v < root.v) root.l = insert(root.l, v);
+  else           root.r = insert(root.r, v);
+  return root;
+}`,
+})}
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Database indices, file systems, decision trees, autocomplete, spatial partitioning.</p></div>
+  <div class="card"><h3>📊 Complexity (balanced)</h3>
+    <table class="cx"><tr><th>Op</th><th>Avg</th><th>Worst</th></tr>
+    <tr><td>Search</td><td class="Ologn">O(log n)</td><td class="On">O(n)</td></tr>
+    <tr><td>Insert</td><td class="Ologn">O(log n)</td><td class="On">O(n)</td></tr>
+    <tr><td>Delete</td><td class="Ologn">O(log n)</td><td class="On">O(n)</td></tr></table>
+  </div>
+</div>`;
+let tree=null;
+PAGE_INIT.tree=()=>{ Object.assign(window,{tInsert,tSearch,tReset,tTrav}); tree=null; [50,30,70,20,40,60,80,10,35].forEach(v=>tree=tIns(tree,v)); drawTree(); };
+function tIns(n,v){ if(!n)return{v,l:null,r:null,_hl:''}; if(v<n.v)n.l=tIns(n.l,v); else if(v>n.v)n.r=tIns(n.r,v); return n; }
+function tInsert(){ const v=+$('#tVal').value; tree=tIns(tree,v); $('#tVal').value=rand(1,99); drawTree(); $('#tLog').textContent=`Inserted ${v}`; }
+function tReset(){ tree=null; drawTree(); $('#tLog').textContent='Tree cleared'; }
+function clearHL(n){ if(!n)return; n._hl=''; clearHL(n.l); clearHL(n.r); }
+async function tSearch(){
+  const v=+$('#tVal').value; clearHL(tree); drawTree(); let n=tree, path=[];
+  while(n){ n._hl='hl'; path.push(n.v); drawTree(); await sleep(450); if(n.v===v){$('#tLog').textContent=`Found ${v} via ${path.join(' → ')} ✅`;return} n=v<n.v?n.l:n.r; }
+  $('#tLog').textContent=`${v} not found. Path: ${path.join(' → ')}`;
+}
+async function tTrav(mode){
+  clearHL(tree); drawTree(); const out=[];
+  const visit=async n=>{ n._hl='visited'; out.push(n.v); $('#tLog').textContent=`${mode.toUpperCase()}: ${out.join(', ')}`; drawTree(); await sleep(420); };
+  const inO=async n=>{ if(!n)return; await inO(n.l); await visit(n); await inO(n.r); };
+  const pre=async n=>{ if(!n)return; await visit(n); await pre(n.l); await pre(n.r); };
+  const post=async n=>{ if(!n)return; await post(n.l); await post(n.r); await visit(n); };
+  const lvl=async n=>{ if(!n)return; const q=[n]; while(q.length){ const x=q.shift(); await visit(x); if(x.l)q.push(x.l); if(x.r)q.push(x.r); } };
+  if(mode==='in')await inO(tree); else if(mode==='pre')await pre(tree); else if(mode==='post')await post(tree); else await lvl(tree);
+}
+function drawTree(){
+  const svg=$('#treeSvg'); if(!svg) return;
+  const W=svg.clientWidth||800, H=380;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let html='';
+  const layout=(n,x,y,dx)=>{
+    if(!n)return;
+    if(n.l){ html+=`<line class="edge ${n.l._hl?'hl':''}" x1="${x}" y1="${y}" x2="${x-dx}" y2="${y+70}"/>`; layout(n.l,x-dx,y+70,dx/1.8); }
+    if(n.r){ html+=`<line class="edge ${n.r._hl?'hl':''}" x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+70}"/>`; layout(n.r,x+dx,y+70,dx/1.8); }
+    html+=`<circle class="node-c ${n._hl||''}" cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y}">${n.v}</text>`;
+  };
+  if(tree) layout(tree, W/2, 36, W/4.5);
+  else html=`<text x="${W/2}" y="${H/2}">Empty tree — insert a value</text>`;
+  svg.innerHTML = `<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".6" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff7ab6"/></linearGradient></defs>`+html;
+}
+
+/* ---------- GRAPH ---------- */
+PAGE_RENDER.graph = ()=>`
+<h1 class="title">Graph — BFS & DFS</h1>
+<p class="subtitle">Nodes connected by edges. BFS explores level-by-level; DFS dives deep first.</p>
+<div class="card">
+  <h3>🎮 Traverse a graph</h3>
+  <div class="controls">
+    <span class="label">Start node:</span>
+    <select id="gStart" class="btn sm"></select>
+    <button class="btn sm primary" onclick="gRun('bfs')">▶ BFS</button>
+    <button class="btn sm" onclick="gRun('dfs')">▶ DFS</button>
+    <button class="btn sm ghost" onclick="gReset()">Reset</button>
+  </div>
+  <svg id="gSvg" class="viz-svg"></svg>
+  <div class="label" id="gLog" style="margin-top:8px">Visit order will appear here.</div>
+</div>
+${codeViewer('g-code',{
+'Java':`void bfs(int start, List<List<Integer>> adj){
+  boolean[] seen=new boolean[adj.size()];
+  Queue<Integer> q=new ArrayDeque<>();
+  q.offer(start); seen[start]=true;
+  while(!q.isEmpty()){
+    int u=q.poll(); System.out.print(u+" ");
+    for(int v:adj.get(u)) if(!seen[v]){ seen[v]=true; q.offer(v); }
+  }
+}`,
+'Python':`from collections import deque
+def bfs(start, adj):
+    seen={start}; q=deque([start])
+    while q:
+        u=q.popleft(); print(u, end=' ')
+        for v in adj[u]:
+            if v not in seen: seen.add(v); q.append(v)
+
+def dfs(u, adj, seen=None):
+    seen = seen or set(); seen.add(u); print(u, end=' ')
+    for v in adj[u]:
+        if v not in seen: dfs(v, adj, seen)`,
+'C++':`void bfs(int s, vector<vector<int>>& adj){
+  vector<bool> seen(adj.size()); queue<int> q;
+  q.push(s); seen[s]=true;
+  while(!q.empty()){
+    int u=q.front(); q.pop(); cout<<u<<" ";
+    for(int v:adj[u]) if(!seen[v]){ seen[v]=true; q.push(v); }
+  }
+}`,
+'JavaScript':`function bfs(start, adj){
+  const seen = new Set([start]); const q=[start]; const out=[];
+  while(q.length){
+    const u = q.shift(); out.push(u);
+    for(const v of adj[u]) if(!seen.has(v)){ seen.add(v); q.push(v); }
+  }
+  return out;
+}`,
+})}
+<div class="grid grid-2">
+  <div class="card"><h3>✅ Real-world uses</h3><p>Social networks, maps & routing, web crawling, dependency resolution, recommendation engines.</p></div>
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Algo</th><th>Time</th><th>Space</th></tr>
+    <tr><td>BFS</td><td class="On">O(V+E)</td><td class="On">O(V)</td></tr>
+    <tr><td>DFS</td><td class="On">O(V+E)</td><td class="On">O(V)</td></tr></table>
+  </div>
+</div>`;
+const G_NODES=[
+  {id:0,x:.5,y:.15,label:'A'},{id:1,x:.22,y:.35,label:'B'},{id:2,x:.78,y:.35,label:'C'},
+  {id:3,x:.12,y:.7,label:'D'}, {id:4,x:.38,y:.7,label:'E'}, {id:5,x:.62,y:.7,label:'F'},
+  {id:6,x:.88,y:.7,label:'G'},
+];
+const G_EDGES=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,5]];
+const G_ADJ=Array.from({length:G_NODES.length},()=>[]);
+G_EDGES.forEach(([a,b])=>{G_ADJ[a].push(b);G_ADJ[b].push(a)});
+let gVisited=new Set(), gHLEdge=new Set();
+PAGE_INIT.graph=()=>{
+  Object.assign(window,{gRun,gReset});
+  const sel=$('#gStart'); sel.innerHTML=G_NODES.map(n=>`<option value="${n.id}">${n.label}</option>`).join('');
+  gReset();
+};
+function gReset(){ gVisited=new Set(); gHLEdge=new Set(); drawGraph(); $('#gLog').textContent='Reset.'; }
+function drawGraph(){
+  const svg=$('#gSvg'); if(!svg) return;
+  const W=svg.clientWidth||800, H=380;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let html=`<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".6" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff7ab6"/></linearGradient></defs>`;
+  G_EDGES.forEach(([a,b],i)=>{
+    const na=G_NODES[a], nb=G_NODES[b];
+    const hl = gHLEdge.has(i)?'hl':'';
+    html+=`<line class="edge ${hl}" x1="${na.x*W}" y1="${na.y*H}" x2="${nb.x*W}" y2="${nb.y*H}"/>`;
+  });
+  G_NODES.forEach(n=>{
+    const cls=gVisited.has(n.id)?'visited':'';
+    html+=`<circle class="node-c ${cls}" cx="${n.x*W}" cy="${n.y*H}" r="22"/><text x="${n.x*W}" y="${n.y*H}">${n.label}</text>`;
+  });
+  svg.innerHTML=html;
+}
+async function gRun(mode){
+  gReset(); const s=+$('#gStart').value; const order=[];
+  const visit=async u=>{ gVisited.add(u); order.push(G_NODES[u].label); $('#gLog').textContent=`${mode.toUpperCase()}: ${order.join(' → ')}`; drawGraph(); await sleep(500); };
+  if(mode==='bfs'){
+    const q=[s]; const seen=new Set([s]);
+    while(q.length){ const u=q.shift(); await visit(u);
+      for(const v of G_ADJ[u]) if(!seen.has(v)){ seen.add(v); q.push(v);
+        const ei=G_EDGES.findIndex(([a,b])=>(a===u&&b===v)||(a===v&&b===u)); gHLEdge.add(ei);
+      }
+    }
+  } else {
+    const seen=new Set();
+    const dfs=async u=>{ if(seen.has(u))return; seen.add(u); await visit(u);
+      for(const v of G_ADJ[u]) if(!seen.has(v)){
+        const ei=G_EDGES.findIndex(([a,b])=>(a===u&&b===v)||(a===v&&b===u)); gHLEdge.add(ei); drawGraph();
+        await dfs(v);
+      }
+    };
+    await dfs(s);
+  }
+}
+
+/* ---------- SORTING ---------- */
+PAGE_RENDER.sorting = ()=>`
+<h1 class="title">Sorting Algorithms</h1>
+<p class="subtitle">Compare and swap until everything is in order. Watch each algorithm think.</p>
+<div class="card">
+  <h3>🎮 Visualizer</h3>
+  <div class="controls">
+    <select id="sAlg" class="btn sm">
+      <option value="bubble">Bubble Sort</option>
+      <option value="selection">Selection Sort</option>
+      <option value="insertion">Insertion Sort</option>
+      <option value="merge">Merge Sort</option>
+      <option value="quick">Quick Sort</option>
+      <option value="heap">Heap Sort</option>
+    </select>
+    <span class="label">Size</span>
+    <input id="sSize" type="range" min="6" max="40" value="20" oninput="sNew()" />
+    <span class="label">Speed</span>
+    <input id="sSpd" type="range" min="1" max="100" value="60" />
+    <button class="btn sm primary" onclick="sRun()">▶ Run</button>
+    <button class="btn sm" onclick="sStop()">⏸ Stop</button>
+    <button class="btn sm ghost" onclick="sNew()">🎲 Shuffle</button>
+  </div>
+  <div id="sViz" class="viz" style="height:300px;align-items:flex-end"></div>
+  <div class="label" id="sLog" style="margin-top:8px">Pick an algorithm and press Run.</div>
+</div>
+${codeViewer('s-code',{
+'Java':`// Bubble Sort — O(n²)
+void bubble(int[] a){
+  for(int i=0;i<a.length-1;i++)
+    for(int j=0;j<a.length-1-i;j++)
+      if(a[j]>a[j+1]){ int t=a[j]; a[j]=a[j+1]; a[j+1]=t; }
+}
+// Quick Sort — O(n log n) avg
+void quick(int[] a,int l,int r){
+  if(l>=r) return;
+  int p=a[r], i=l-1;
+  for(int j=l;j<r;j++) if(a[j]<p){ i++; int t=a[i]; a[i]=a[j]; a[j]=t; }
+  int t=a[i+1]; a[i+1]=a[r]; a[r]=t;
+  quick(a,l,i); quick(a,i+2,r);
+}`,
+'Python':`def bubble(a):
+    for i in range(len(a)-1):
+        for j in range(len(a)-1-i):
+            if a[j] > a[j+1]: a[j], a[j+1] = a[j+1], a[j]
+
+def quick(a, l, r):
+    if l >= r: return
+    p, i = a[r], l-1
+    for j in range(l, r):
+        if a[j] < p:
+            i += 1; a[i], a[j] = a[j], a[i]
+    a[i+1], a[r] = a[r], a[i+1]
+    quick(a, l, i); quick(a, i+2, r)
+
+def merge_sort(a):
+    if len(a) <= 1: return a
+    m = len(a)//2
+    L, R = merge_sort(a[:m]), merge_sort(a[m:])
+    out = []
+    while L and R: out.append((L if L[0] < R[0] else R).pop(0))
+    return out + L + R`,
+'C++':`void bubble(vector<int>& a){
+  for(int i=0;i<(int)a.size()-1;i++)
+    for(int j=0;j<(int)a.size()-1-i;j++)
+      if(a[j]>a[j+1]) swap(a[j],a[j+1]);
+}
+void quick(vector<int>& a,int l,int r){
+  if(l>=r) return;
+  int p=a[r], i=l-1;
+  for(int j=l;j<r;j++) if(a[j]<p) swap(a[++i],a[j]);
+  swap(a[i+1],a[r]);
+  quick(a,l,i); quick(a,i+2,r);
+}`,
+'JavaScript':`function bubble(a){
+  for(let i=0;i<a.length-1;i++)
+    for(let j=0;j<a.length-1-i;j++)
+      if(a[j]>a[j+1]) [a[j],a[j+1]]=[a[j+1],a[j]];
+}
+function quick(a, l=0, r=a.length-1){
+  if(l>=r) return;
+  const p=a[r]; let i=l-1;
+  for(let j=l;j<r;j++) if(a[j]<p){ i++; [a[i],a[j]]=[a[j],a[i]]; }
+  [a[i+1],a[r]]=[a[r],a[i+1]];
+  quick(a,l,i); quick(a,i+2,r);
+}`,
+})}
+<div class="card">
+  <h3>📊 Comparison</h3>
+  <table class="cx">
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+    <tr><td>Bubble</td><td class="On">O(n)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>Yes</td></tr>
+    <tr><td>Selection</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>No</td></tr>
+    <tr><td>Insertion</td><td class="On">O(n)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>Yes</td></tr>
+    <tr><td>Merge</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="On">O(n)</td><td>Yes</td></tr>
+    <tr><td>Quick</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="On2">O(n²)</td><td class="Ologn">O(log n)</td><td>No</td></tr>
+    <tr><td>Heap</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="O1">O(1)</td><td>No</td></tr>
+  </table>
+</div>`;
+let sArr=[];
+PAGE_INIT.sorting=()=>{ Object.assign(window,{sRun,sStop,sNew}); sNew(); };
+function sNew(){ const n=+$('#sSize').value||20; sArr=Array.from({length:n},()=>rand(8,100)); drawS(); $('#sLog').textContent=`New random array of size ${n}.`; }
+function drawS(states={}){
+  const max=Math.max(...sArr,1);
+  $('#sViz').innerHTML = sArr.map((v,i)=>{
+    const s=states[i]||''; const h=(v/max)*250+10;
+    return `<div class="bar ${s}" style="height:${h}px;width:${Math.max(14,Math.floor(700/sArr.length))}px">${sArr.length<=22?v:''}</div>`;
+  }).join('');
+}
+function sStop(){ state.sortPause=true; state.sortRun=false; }
+async function pauseDelay(){
+  const spd=+$('#sSpd').value; const ms=Math.max(4, 320 - spd*3);
+  await sleep(ms);
+}
+async function sRun(){
+  if(state.sortRun) return;
+  state.sortRun=true; state.sortPause=false;
+  const alg=$('#sAlg').value;
+  try{
+    if(alg==='bubble') await bubbleSort();
+    else if(alg==='selection') await selectionSort();
+    else if(alg==='insertion') await insertionSort();
+    else if(alg==='merge') await mergeSort(0,sArr.length-1);
+    else if(alg==='quick') await quickSort(0,sArr.length-1);
+    else if(alg==='heap') await heapSort();
+    if(!state.sortPause){ drawS(Object.fromEntries(sArr.map((_,i)=>[i,'sorted']))); $('#sLog').textContent='Done ✅'; }
+  } finally { state.sortRun=false; }
+}
+async function bubbleSort(){
+  for(let i=0;i<sArr.length-1;i++){
+    for(let j=0;j<sArr.length-1-i;j++){
+      if(state.sortPause)return;
+      drawS({[j]:'compare',[j+1]:'compare'}); await pauseDelay();
+      if(sArr[j]>sArr[j+1]){ [sArr[j],sArr[j+1]]=[sArr[j+1],sArr[j]]; drawS({[j]:'active',[j+1]:'active'}); await pauseDelay(); }
+    }
+  }
+}
+async function selectionSort(){
+  for(let i=0;i<sArr.length;i++){
+    let m=i;
+    for(let j=i+1;j<sArr.length;j++){
+      if(state.sortPause)return;
+      drawS({[m]:'pivot',[j]:'compare',[i]:'active'}); await pauseDelay();
+      if(sArr[j]<sArr[m]) m=j;
+    }
+    [sArr[i],sArr[m]]=[sArr[m],sArr[i]]; drawS({[i]:'sorted'}); await pauseDelay();
+  }
+}
+async function insertionSort(){
+  for(let i=1;i<sArr.length;i++){
+    let j=i;
+    while(j>0 && sArr[j-1]>sArr[j]){
+      if(state.sortPause)return;
+      [sArr[j-1],sArr[j]]=[sArr[j],sArr[j-1]]; drawS({[j]:'active',[j-1]:'compare'}); await pauseDelay(); j--;
+    }
+  }
+}
+async function mergeSort(l,r){
+  if(l>=r||state.sortPause)return;
+  const m=(l+r)>>1; await mergeSort(l,m); await mergeSort(m+1,r);
+  const tmp=[]; let i=l,j=m+1;
+  while(i<=m&&j<=r){ if(state.sortPause)return; drawS({[i]:'compare',[j]:'compare'}); await pauseDelay();
+    tmp.push(sArr[i]<=sArr[j]?sArr[i++]:sArr[j++]); }
+  while(i<=m)tmp.push(sArr[i++]); while(j<=r)tmp.push(sArr[j++]);
+  for(let k=0;k<tmp.length;k++){ sArr[l+k]=tmp[k]; drawS({[l+k]:'active'}); await pauseDelay(); }
+}
+async function quickSort(l,r){
+  if(l>=r||state.sortPause)return;
+  const p=sArr[r]; let i=l-1;
+  for(let j=l;j<r;j++){
+    if(state.sortPause)return;
+    drawS({[j]:'compare',[r]:'pivot'}); await pauseDelay();
+    if(sArr[j]<p){ i++; [sArr[i],sArr[j]]=[sArr[j],sArr[i]]; drawS({[i]:'active',[j]:'active',[r]:'pivot'}); await pauseDelay(); }
+  }
+  [sArr[i+1],sArr[r]]=[sArr[r],sArr[i+1]]; drawS({[i+1]:'sorted'}); await pauseDelay();
+  await quickSort(l,i); await quickSort(i+2,r);
+}
+async function heapSort(){
+  const n=sArr.length;
+  const heapify=async(N,i)=>{
+    let largest=i, l=2*i+1, r=2*i+2;
+    if(l<N&&sArr[l]>sArr[largest])largest=l;
+    if(r<N&&sArr[r]>sArr[largest])largest=r;
+    if(largest!==i){ [sArr[i],sArr[largest]]=[sArr[largest],sArr[i]]; drawS({[i]:'active',[largest]:'active'}); await pauseDelay(); await heapify(N,largest); }
+  };
+  for(let i=n/2|0;i>=0;i--){ if(state.sortPause)return; await heapify(n,i); }
+  for(let i=n-1;i>0;i--){ if(state.sortPause)return; [sArr[0],sArr[i]]=[sArr[i],sArr[0]]; drawS({[i]:'sorted'}); await pauseDelay(); await heapify(i,0); }
+}
+
+/* ---------- SEARCHING ---------- */
+PAGE_RENDER.searching = ()=>`
+<h1 class="title">Searching</h1>
+<p class="subtitle">Linear search checks each element. Binary search halves the search space — but the array must be sorted.</p>
+<div class="card">
+  <h3>🎮 Compare side by side</h3>
+  <div class="controls">
+    <input id="srTarget" type="number" value="42" />
+    <button class="btn sm primary" onclick="srRun('lin')">Linear Search</button>
+    <button class="btn sm" onclick="srRun('bin')">Binary Search</button>
+    <button class="btn sm ghost" onclick="srNew()">🎲 New sorted array</button>
+  </div>
+  <div id="srViz" class="viz" style="padding-bottom:32px"></div>
+  <div class="label" id="srLog" style="margin-top:8px">Pick a method.</div>
+</div>
+${codeViewer('sr-code',{
+'Java':`int binarySearch(int[] a, int t){
+  int l=0, r=a.length-1;
+  while(l<=r){
+    int m=(l+r)>>>1;
+    if(a[m]==t) return m;
+    if(a[m]<t) l=m+1; else r=m-1;
+  }
+  return -1;
+}`,
+'Python':`def binary_search(a, t):
+    l, r = 0, len(a)-1
+    while l <= r:
+        m = (l+r)//2
+        if a[m] == t: return m
+        if a[m] < t: l = m+1
+        else:        r = m-1
+    return -1`,
+'C++':`int binarySearch(vector<int>& a, int t){
+  int l=0, r=a.size()-1;
+  while(l<=r){
+    int m=l+(r-l)/2;
+    if(a[m]==t) return m;
+    if(a[m]<t) l=m+1; else r=m-1;
+  }
+  return -1;
+}`,
+'JavaScript':`function binarySearch(a, t){
+  let l = 0, r = a.length - 1;
+  while(l <= r){
+    const m = (l + r) >> 1;
+    if(a[m] === t) return m;
+    if(a[m] < t) l = m + 1; else r = m - 1;
+  }
+  return -1;
+}`,
+})}
+<div class="grid grid-2">
+  <div class="card"><h3>📊 Complexity</h3>
+    <table class="cx"><tr><th>Algorithm</th><th>Time</th><th>Requires sorted?</th></tr>
+    <tr><td>Linear Search</td><td class="On">O(n)</td><td>No</td></tr>
+    <tr><td>Binary Search</td><td class="Ologn">O(log n)</td><td>Yes</td></tr></table>
+  </div>
+  <div class="card"><h3>💡 Tip</h3><p>On 1,000,000 elements, linear search needs up to 1,000,000 comparisons. Binary search needs at most 20. The cost is keeping the data sorted.</p></div>
+</div>`;
+let srArr=[];
+PAGE_INIT.searching=()=>{ Object.assign(window,{srRun,srNew}); srNew(); };
+function srNew(){ srArr=Array.from({length:16},()=>rand(5,99)).sort((a,b)=>a-b); drawSr(); }
+function drawSr(states={}){
+  $('#srViz').innerHTML = srArr.map((v,i)=>`<div class="cell ${states[i]||''}">${v}<span class="idx">${i}</span></div>`).join('');
+}
+async function srRun(mode){
+  const t=+$('#srTarget').value;
+  if(mode==='lin'){
+    for(let i=0;i<srArr.length;i++){ drawSr({[i]:'warn'}); $('#srLog').textContent=`Linear: checking index ${i}`; await sleep(280);
+      if(srArr[i]===t){ drawSr({[i]:'ok'}); $('#srLog').textContent=`Found ${t} at index ${i} (linear, ${i+1} comparisons)`; return; } }
+    drawSr(); $('#srLog').textContent=`${t} not found.`;
+  } else {
+    let l=0,r=srArr.length-1, steps=0;
+    while(l<=r){ steps++; const m=(l+r)>>1;
+      const st={}; for(let i=l;i<=r;i++) st[i]='warn'; st[m]='hl';
+      drawSr(st); $('#srLog').textContent=`Binary step ${steps}: l=${l}, r=${r}, mid=${m} (value ${srArr[m]})`; await sleep(550);
+      if(srArr[m]===t){ drawSr({[m]:'ok'}); $('#srLog').textContent=`Found ${t} at index ${m} in ${steps} steps ✅`; return; }
+      if(srArr[m]<t) l=m+1; else r=m-1;
+    }
+    drawSr(); $('#srLog').textContent=`${t} not found in ${steps} steps.`;
+  }
+}
+
+/* ---------- COMPLEXITY ---------- */
+PAGE_RENDER.complexity = ()=>`
+<h1 class="title">Big-O Cheatsheet</h1>
+<p class="subtitle">A reference for the time and space complexity of every structure & algorithm in this app.</p>
+<div class="card">
+  <h3>Data Structures</h3>
+  <table class="cx">
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+    <tr><td>Array</td><td class="O1">O(1)</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="On">O(n)</td></tr>
+    <tr><td>Linked List</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="O1">O(1)*</td><td class="O1">O(1)*</td><td class="On">O(n)</td></tr>
+    <tr><td>Stack</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="O1">O(1)</td><td class="O1">O(1)</td><td class="On">O(n)</td></tr>
+    <tr><td>Queue</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="O1">O(1)</td><td class="O1">O(1)</td><td class="On">O(n)</td></tr>
+    <tr><td>Hash Table</td><td>—</td><td class="O1">O(1)</td><td class="O1">O(1)</td><td class="O1">O(1)</td><td class="On">O(n)</td></tr>
+    <tr><td>BST (balanced)</td><td class="Ologn">O(log n)</td><td class="Ologn">O(log n)</td><td class="Ologn">O(log n)</td><td class="Ologn">O(log n)</td><td class="On">O(n)</td></tr>
+    <tr><td>Heap</td><td class="On">O(n)</td><td class="On">O(n)</td><td class="Ologn">O(log n)</td><td class="Ologn">O(log n)</td><td class="On">O(n)</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h3>Sorting Algorithms</h3>
+  <table class="cx">
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+    <tr><td>Bubble</td><td class="On">O(n)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>✅</td></tr>
+    <tr><td>Selection</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>❌</td></tr>
+    <tr><td>Insertion</td><td class="On">O(n)</td><td class="On2">O(n²)</td><td class="On2">O(n²)</td><td class="O1">O(1)</td><td>✅</td></tr>
+    <tr><td>Merge</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="On">O(n)</td><td>✅</td></tr>
+    <tr><td>Quick</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="On2">O(n²)</td><td class="Ologn">O(log n)</td><td>❌</td></tr>
+    <tr><td>Heap</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="Onlogn">O(n log n)</td><td class="O1">O(1)</td><td>❌</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h3>Color legend</h3>
+  <div class="row">
+    <span class="pill"><span class="dot" style="background:#34d399"></span> O(1) constant</span>
+    <span class="pill"><span class="dot" style="background:#22d3ee"></span> O(log n)</span>
+    <span class="pill"><span class="dot" style="background:#fbbf24"></span> O(n)</span>
+    <span class="pill"><span class="dot" style="background:#fb923c"></span> O(n log n)</span>
+    <span class="pill"><span class="dot" style="background:#f87171"></span> O(n²)</span>
+  </div>
+</div>
+`;
+
+/* ---------- Boot ---------- */
+buildNav();
+$('#themeBtn').onclick=()=>{
+  const h=document.documentElement;
+  h.dataset.theme = h.dataset.theme==='dark'?'light':'dark';
+};
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+$('#searchBox').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  $$('#nav a').forEach(a=>a.style.display = a.textContent.toLowerCase().includes(q)?'':'none');
+});
+window.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); $('#searchBox').focus(); }
+});
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(id&&PAGE_RENDER[id]) go(id); });
+go(location.hash.slice(1) || 'home');
+</script>
+</body>
+</html>
